@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src http://127.0.0.1:*; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self';" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Logi Options+ Linux</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="window-frame">
+    <!-- Custom Frameless Logi Options+ Titlebar -->
+    <header class="titlebar">
+      <div class="titlebar-left">
+        <button class="icon-btn hidden" id="backToHomeBtn" title="All Devices">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+
+        <div class="logi-wordmark" id="homeWordmark">
+          <span class="logi-bold">logi</span><span class="logi-light">options+</span>
+          <span class="linux-tag">LINUX</span>
+        </div>
+
+        <div class="device-header-info hidden" id="deviceHeaderInfo">
+          <span class="header-device-name" id="headerDeviceName">MX MASTER 3S</span>
+          <span class="header-sep"></span>
+          <span class="header-pill" id="headerBatteryPill" title="Battery Status">
+            <span class="bat-icon"><span class="bat-fill" id="headerBatFill"></span></span>
+            <span id="headerBatPct">--%</span>
+          </span>
+          <span class="header-pill muted-pill" id="headerConnPill">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"></polyline>
+            </svg>
+            <span id="headerConnText">Bluetooth</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="titlebar-right">
+        <!-- Profile / Application Selector Pill -->
+        <div class="profile-pill-wrap hidden" id="profilePillWrap">
+          <span class="pill-dot" id="autoAppDot" title="Active Profile"></span>
+          <select id="profileSelect" class="titlebar-select" title="Active Profile"></select>
+        </div>
+
+        <div class="window-controls">
+          <button class="win-btn" id="winMinBtn" title="Minimize">
+            <svg width="12" height="12" viewBox="0 0 12 12"><line x1="2" y1="6" x2="10" y2="6" stroke="currentColor" stroke-width="1.4"/></svg>
+          </button>
+          <button class="win-btn" id="winMaxBtn" title="Maximize">
+            <svg width="12" height="12" viewBox="0 0 12 12"><rect x="2.2" y="2.2" width="7.6" height="7.6" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+          </button>
+          <button class="win-btn close" id="winCloseBtn" title="Minimize to Tray">
+            <svg width="12" height="12" viewBox="0 0 12 12"><line x1="2.5" y1="2.5" x2="9.5" y2="9.5" stroke="currentColor" stroke-width="1.4"/><line x1="9.5" y1="2.5" x2="2.5" y2="9.5" stroke="currentColor" stroke-width="1.4"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Conflict banner if logid is still active -->
+    <div class="conflict-bar hidden" id="logidBanner">
+      <span>⚠ <strong>logid</strong> is still running and may override button remaps. Stop it with <code>sudo systemctl disable --now logid</code></span>
+      <button class="btn-outline btn-xs" id="rescanBtn">Refresh</button>
+    </div>
+
+    <!-- SCREEN 1: HOME / DEVICES -->
+    <section class="screen hidden" id="homeScreen">
+      <div class="home-inner">
+        <div class="home-header">
+          <div>
+            <h1>Devices</h1>
+            <p class="muted">Select a Logitech device to customize buttons, Smart Actions, pointer speed, and scrolling.</p>
+          </div>
+          <button class="btn-outline" id="homeRescanBtn">Rescan Devices</button>
+        </div>
+
+        <div class="devices-grid">
+          <div class="device-tile" id="homeDeviceCard">
+            <div class="device-tile-top">
+              <span class="conn-chip" id="homeConnChip"><span class="live-dot"></span> Connected</span>
+              <span class="tile-bat" id="homeTileBat">60%</span>
+            </div>
+            <div class="device-tile-img">
+              <img src="../../assets/mx-master-3s-top.jpg" alt="MX Master 3S" />
+            </div>
+            <div class="device-tile-bottom">
+              <div class="tile-name" id="homeTileName">MX MASTER 3S</div>
+              <div class="tile-sub" id="homeTileSub">Bluetooth • 1600 DPI • Default Profile</div>
+            </div>
+          </div>
+
+          <div class="device-tile add-tile" id="addDeviceTile">
+            <div class="add-circle">+</div>
+            <div class="tile-name">ADD DEVICE</div>
+            <div class="tile-sub">Scan USB, Logi Bolt, or Bluetooth HID++</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: DEVICE CONFIGURATION -->
+    <section class="screen active" id="deviceScreen">
+      <div class="device-layout">
+        <!-- Left Navigation Rail -->
+        <aside class="left-rail">
+          <nav class="rail-nav">
+            <button class="rail-item active" data-tab="buttons">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="6" y="2" width="12" height="20" rx="6"></rect>
+                <line x1="12" y1="6" x2="12" y2="10"></line>
+              </svg>
+              <span>Buttons</span>
+            </button>
+
+            <button class="rail-item" data-tab="scroll">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="12" r="9"></circle>
+                <polyline points="12 7 12 12 15 14"></polyline>
+              </svg>
+              <span>Point &amp; Scroll</span>
+            </button>
+
+            <button class="rail-item" data-tab="smartactions">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+              <span>Smart Actions</span>
+            </button>
+
+            <button class="rail-item" data-tab="easyswitch">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="2" y="4" width="20" height="14" rx="2"></rect>
+                <line x1="8" y1="21" x2="16" y2="21"></line>
+                <line x1="12" y1="18" x2="12" y2="21"></line>
+              </svg>
+              <span>Easy-Switch</span>
+            </button>
+
+            <button class="rail-item" data-tab="flow">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="2" y="5" width="8" height="12" rx="1.5"></rect>
+                <rect x="14" y="5" width="8" height="12" rx="1.5"></rect>
+                <path d="M10 11h4"></path>
+                <polyline points="12.5 9 14.5 11 12.5 13"></polyline>
+              </svg>
+              <span>Flow</span>
+            </button>
+
+            <button class="rail-item" data-tab="settings">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+              <span>Settings</span>
+            </button>
+          </nav>
+
+          <div class="rail-footer">
+            <div class="daemon-status" id="daemonStatusText">
+              <span class="live-dot"></span> HID++ 4.5 • uinput
+            </div>
+          </div>
+        </aside>
+
+        <!-- Main Workspace Content -->
+        <main class="workspace">
+          <!-- TAB 1: BUTTONS (Hero Stage + Action Drawer) -->
+          <div class="tab-view active" id="tab-buttons">
+            <div class="buttons-split">
+              <!-- Center Photorealistic Mouse Stage -->
+              <div class="studio-stage">
+                <div class="stage-top-bar">
+                  <div class="stage-hint" id="liveFeedbackText">Select any button or thumb wheel on your MX Master 3S</div>
+                  <div class="segmented" id="viewSegmented">
+                    <button class="seg-btn active" id="viewTopBtn">Top</button>
+                    <button class="seg-btn" id="viewSideBtn">Side</button>
+                  </div>
+                </div>
+
+                <!-- Photorealistic Mouse + Aspect-Locked Pins + Dynamic SVG Leader Lines -->
+                <div class="mouse-stage-center" id="mouseStageCenter">
+                  <div class="mouse-photo-box view-top" id="mousePhotoBox">
+                    <img id="mousePhoto" src="../../assets/mx-master-3s-top.jpg" alt="MX Master 3S" draggable="false" />
+                    <div class="pins-layer" id="pinsLayer"></div>
+                  </div>
+                  <svg class="callout-lines" id="calloutLinesSvg"></svg>
+                  <div class="pills-layer" id="pillsLayer"></div>
+                </div>
+              </div>
+
+              <!-- Right Action Drawer -->
+              <aside class="action-drawer">
+                <div class="drawer-head">
+                  <div>
+                    <div class="drawer-eyebrow" id="inspCid">GESTURE BUTTON • 0x00C3</div>
+                    <h2 id="inspTitle">Gesture button</h2>
+                  </div>
+                  <span class="toast-saved" id="savedBadge">✓ Applied</span>
+                </div>
+
+                <!-- Standard Button Inspector -->
+                <div id="standardButtonDrawer" class="drawer-body">
+                  <div class="search-box">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <circle cx="11" cy="11" r="8"></circle>
+                      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="actionSearchInput" placeholder="Search actions..." />
+                  </div>
+
+                  <div class="action-list" id="actionList"></div>
+
+                  <div class="drawer-config" id="drawerConfig">
+                    <!-- Keypress Recorder + Step-by-Step Key Composer -->
+                    <div class="sub-panel hidden" id="edKeypress">
+                      <div class="row-between">
+                        <span class="sub-label">KEYBOARD / MOUSE SHORTCUT</span>
+                        <button class="btn-ghost-xs" id="clearMainKeysBtn" title="Clear all keys">Clear</button>
+                      </div>
+                      <div class="key-recorder" id="mainKeyRecorder" tabindex="0">
+                        <div class="key-chips" id="mainKeyChips"></div>
+                        <div class="rec-btn-group">
+                          <button class="btn-outline btn-xs" id="stepMainKeyBtn" title="Tap keys one by one without triggering OS shortcuts">+ 1 Key</button>
+                          <button class="btn-outline btn-xs" id="recordMainKeyBtn" title="Press full shortcut at once">Record</button>
+                        </div>
+                      </div>
+
+                      <!-- Quick Modifier Toggles + Direct Key Input -->
+                      <div class="composer-bar">
+                        <div class="mod-toggles" id="mainModToggles">
+                          <button class="mod-pill" data-mod="KEY_LEFTCTRL">Ctrl</button>
+                          <button class="mod-pill" data-mod="KEY_LEFTSHIFT">Shift</button>
+                          <button class="mod-pill" data-mod="KEY_LEFTALT">Alt</button>
+                          <button class="mod-pill" data-mod="KEY_LEFTMETA">Super</button>
+                        </div>
+                        <div class="manual-key-row">
+                          <input type="text" id="manualKeyInput" class="logi-input" placeholder="Type key or combo (e.g. t, f5, ctrl+alt+t) + Enter" />
+                          <button class="btn-outline btn-xs" id="addManualKeyBtn">Add</button>
+                        </div>
+                      </div>
+
+                      <select id="specialKeySelect" class="logi-input" style="font-size:12px;padding:7px 10px;">
+                        <option value="">+ Append key / media / mouse action...</option>
+                        <optgroup label="Common Keys">
+                          <option value="KEY_TAB">Tab</option>
+                          <option value="KEY_ENTER">Enter</option>
+                          <option value="KEY_ESC">Esc</option>
+                          <option value="KEY_SPACE">Space</option>
+                          <option value="KEY_BACKSPACE">Backspace</option>
+                          <option value="KEY_DELETE">Delete</option>
+                          <option value="KEY_UP">Up Arrow</option>
+                          <option value="KEY_DOWN">Down Arrow</option>
+                          <option value="KEY_LEFT">Left Arrow</option>
+                          <option value="KEY_RIGHT">Right Arrow</option>
+                          <option value="KEY_PAGEUP">Page Up</option>
+                          <option value="KEY_PAGEDOWN">Page Down</option>
+                          <option value="KEY_HOME">Home</option>
+                          <option value="KEY_END">End</option>
+                        </optgroup>
+                        <optgroup label="Mouse Clicks">
+                          <option value="BTN_MIDDLE">Middle Click</option>
+                          <option value="BTN_DOUBLE_LEFT">Double Left Click</option>
+                          <option value="BTN_SIDE">Mouse Back</option>
+                          <option value="BTN_EXTRA">Mouse Forward</option>
+                        </optgroup>
+                        <optgroup label="Media &amp; Volume">
+                          <option value="KEY_PLAYPAUSE">Play / Pause</option>
+                          <option value="KEY_NEXTSONG">Next Track</option>
+                          <option value="KEY_PREVIOUSSONG">Previous Track</option>
+                          <option value="KEY_VOLUMEUP">Volume Up</option>
+                          <option value="KEY_VOLUMEDOWN">Volume Down</option>
+                          <option value="KEY_MUTE">Mute Speaker</option>
+                          <option value="KEY_MICMUTE">Mute Microphone</option>
+                        </optgroup>
+                        <optgroup label="Ubuntu / GNOME System">
+                          <option value="KEY_LEFTMETA">Activities Overview (Super)</option>
+                          <option value="KEY_SYSRQ">Screenshot Tool</option>
+                          <option value="KEY_SCREENLOCK">Lock Screen</option>
+                          <option value="KEY_BRIGHTNESSUP">Brightness Up</option>
+                          <option value="KEY_BRIGHTNESSDOWN">Brightness Down</option>
+                          <option value="KEY_CALC">Calculator</option>
+                        </optgroup>
+                      </select>
+                      <div class="quick-chips">
+                        <button class="q-chip" data-keys="KEY_LEFTCTRL,KEY_C">Copy</button>
+                        <button class="q-chip" data-keys="KEY_LEFTCTRL,KEY_V">Paste</button>
+                        <button class="q-chip" data-keys="KEY_LEFTCTRL,KEY_LEFTALT,KEY_T">Terminal</button>
+                        <button class="q-chip" data-keys="KEY_LEFTCTRL,KEY_Z">Undo</button>
+                        <button class="q-chip" data-keys="KEY_LEFTCTRL,KEY_W">Close Tab</button>
+                      </div>
+                    </div>
+
+                    <!-- 4-Way Gestures Editor -->
+                    <div class="sub-panel hidden" id="edGestures">
+                      <div class="sub-label">ONE-CLICK GESTURE PRESETS</div>
+                      <div class="quick-chips">
+                        <button class="q-chip g-preset" data-preset="workspaces">Workspaces</button>
+                        <button class="q-chip g-preset" data-preset="media">Media &amp; Vol</button>
+                        <button class="q-chip g-preset" data-preset="zoom">Pan &amp; Zoom</button>
+                        <button class="q-chip g-preset" data-preset="arrows">Arrow Keys</button>
+                      </div>
+
+                      <div class="row-between" style="margin-top:4px;">
+                        <span class="sub-label">TRIGGER MODE</span>
+                        <select id="gestureModeSelect" class="logi-input" style="width:165px;padding:5px 8px;font-size:12px;">
+                          <option value="OnRelease">On Release (Swipe)</option>
+                          <option value="Continuous">Continuous (Glide)</option>
+                        </select>
+                      </div>
+
+                      <div class="row-between">
+                        <span class="sub-label">SENSITIVITY</span>
+                        <span class="mono-val" id="gestureThreshVal">50 px</span>
+                      </div>
+                      <input type="range" id="gestureThreshSlider" min="20" max="150" step="5" value="50" class="logi-slider" />
+
+                      <div id="slotComposerBox" class="slot-composer hidden">
+                        <div class="row-between">
+                          <span class="sub-label" id="slotComposerTitle">EDIT SLOT</span>
+                          <div style="display:flex;gap:4px;">
+                            <button class="btn-ghost-xs" id="slotStepBtn" title="Tap keys one by one">+ 1 Key</button>
+                            <button class="btn-ghost-xs" id="slotClearBtn">Clear</button>
+                            <button class="btn-ghost-xs" id="slotDoneBtn" style="color:var(--teal);">Done</button>
+                          </div>
+                        </div>
+                        <div class="key-chips" id="slotKeyChips" style="min-height:24px;"></div>
+                        <div class="manual-key-row">
+                          <input type="text" id="slotManualInput" class="logi-input" style="font-size:12px;padding:6px 8px;" placeholder="Type e.g. ctrl+alt+t + Enter" />
+                          <button class="btn-outline btn-xs" id="slotAddManualBtn">Add</button>
+                        </div>
+                        <select id="gestureSpecialSelect" class="logi-input" style="font-size:12px;padding:6px 9px;">
+                          <option value="">+ Append special key or wheel action...</option>
+                          <optgroup label="Mouse &amp; Wheel">
+                            <option value="ACTION:ToggleSmartShift">Wheel Mode Shift (Ratchet/Free-Spin)</option>
+                            <option value="ACTION:CycleDPI">Cycle DPI</option>
+                            <option value="KEY:BTN_MIDDLE">Middle Click</option>
+                            <option value="KEY:BTN_DOUBLE_LEFT">Double Click</option>
+                            <option value="KEY:None">Disabled (None)</option>
+                          </optgroup>
+                          <optgroup label="Media &amp; System">
+                            <option value="KEY:KEY_PLAYPAUSE">Play / Pause</option>
+                            <option value="KEY:KEY_VOLUMEUP">Volume Up</option>
+                            <option value="KEY:KEY_VOLUMEDOWN">Volume Down</option>
+                            <option value="KEY:KEY_MUTE">Mute Speaker</option>
+                            <option value="KEY:KEY_MICMUTE">Mute Mic</option>
+                            <option value="KEY:KEY_NEXTSONG">Next Track</option>
+                            <option value="KEY:KEY_PREVIOUSSONG">Previous Track</option>
+                            <option value="KEY:KEY_LEFTMETA">Activities (Super)</option>
+                            <option value="KEY:KEY_SYSRQ">Screenshot</option>
+                            <option value="KEY:KEY_BRIGHTNESSUP">Brightness Up</option>
+                            <option value="KEY:KEY_BRIGHTNESSDOWN">Brightness Down</option>
+                          </optgroup>
+                        </select>
+                      </div>
+
+                      <div class="gesture-rows">
+                        <div class="g-row" data-dir="Click">
+                          <span class="g-name">● Click</span>
+                          <span class="g-val" id="gKeys-Click">—</span>
+                          <button class="btn-ghost-xs g-rec-btn" data-dir="Click">Edit</button>
+                        </div>
+                        <div class="g-row" data-dir="Up">
+                          <span class="g-name">↑ Up</span>
+                          <span class="g-val" id="gKeys-Up">—</span>
+                          <button class="btn-ghost-xs g-rec-btn" data-dir="Up">Edit</button>
+                        </div>
+                        <div class="g-row" data-dir="Down">
+                          <span class="g-name">↓ Down</span>
+                          <span class="g-val" id="gKeys-Down">—</span>
+                          <button class="btn-ghost-xs g-rec-btn" data-dir="Down">Edit</button>
+                        </div>
+                        <div class="g-row" data-dir="Left">
+                          <span class="g-name">← Left</span>
+                          <span class="g-val" id="gKeys-Left">—</span>
+                          <button class="btn-ghost-xs g-rec-btn" data-dir="Left">Edit</button>
+                        </div>
+                        <div class="g-row" data-dir="Right">
+                          <span class="g-name">→ Right</span>
+                          <span class="g-val" id="gKeys-Right">—</span>
+                          <button class="btn-ghost-xs g-rec-btn" data-dir="Right">Edit</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Smart Action Selector -->
+                    <div class="sub-panel hidden" id="edSmartAction">
+                      <div class="sub-label">CHOOSE SMART ACTION</div>
+                      <select id="smartActionSelect" class="logi-input"></select>
+                      <button class="btn-outline btn-xs" id="jumpToSmartActionsBtn" style="align-self:flex-start;">
+                        ⚡ Open Smart Actions Builder
+                      </button>
+                    </div>
+
+                    <!-- DPI Shift (Precision Hold) -->
+                    <div class="sub-panel hidden" id="edDPIShift">
+                      <div class="row-between">
+                        <span class="sub-label">PRECISION HOLD SPEED</span>
+                        <span class="mono-val" id="dpiShiftVal">400 DPI</span>
+                      </div>
+                      <input type="range" id="dpiShiftSlider" min="200" max="2000" step="50" value="400" class="logi-slider" />
+                      <p class="muted" style="font-size:11.5px;">Drops to precision DPI while button is held, restores normal DPI on release (great for KiCad / CAD).</p>
+                    </div>
+
+                    <!-- ChangeHost Editor -->
+                    <div class="sub-panel hidden" id="edChangeHost">
+                      <div class="sub-label">TARGET EASY-SWITCH CHANNEL</div>
+                      <select id="changeHostSelect" class="logi-input">
+                        <option value="0">Channel 1</option>
+                        <option value="1">Channel 2</option>
+                        <option value="2">Channel 3</option>
+                      </select>
+                    </div>
+
+                    <!-- Command Editor -->
+                    <div class="sub-panel hidden" id="edCommand">
+                      <div class="sub-label">LINUX SHELL COMMAND</div>
+                      <input type="text" id="commandInput" class="logi-input" placeholder="e.g. gnome-screenshot -i" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Dedicated Thumb Wheel Inspector (when Thumb Wheel hotspot is selected) -->
+                <div id="thumbWheelDrawer" class="drawer-body hidden">
+                  <div class="sub-label">THUMB WHEEL FUNCTION</div>
+                  <select id="drawerTwModeSelect" class="logi-input">
+                    <option value="default">Horizontal scroll (Native)</option>
+                    <option value="tabs">Switch browser / IDE tabs (Ctrl+Tab)</option>
+                    <option value="volume">Adjust system volume</option>
+                    <option value="zoom">Zoom in / out (Ctrl + / -)</option>
+                    <option value="brightness">Adjust screen brightness</option>
+                    <option value="workspaces">Switch GNOME workspaces</option>
+                    <option value="nav">Forward / Back navigation (Alt + ←/→)</option>
+                    <option value="custom">Custom keyboard shortcuts</option>
+                  </select>
+
+                  <div id="edTwCustom" class="sub-panel hidden" style="margin-top:8px;">
+                    <div class="sub-label">CUSTOM SHORTCUTS</div>
+                    <div class="g-row" data-dir="TwLeft">
+                      <span class="g-name">↺ Scroll Up/L</span>
+                      <span class="g-val" id="twKeys-Left">—</span>
+                      <div style="display:flex;gap:4px;">
+                        <button class="btn-ghost-xs" id="stepTwLeftBtn" title="Tap keys one by one">+ 1 Key</button>
+                        <button class="btn-ghost-xs" id="recTwLeftBtn">Record</button>
+                      </div>
+                    </div>
+                    <div class="manual-key-row">
+                      <input type="text" id="twLeftManualInput" class="logi-input" placeholder="Up/Left combo (e.g. ctrl+shift+tab) + Enter" />
+                      <button class="btn-outline btn-xs" id="twLeftAddBtn">Set</button>
+                    </div>
+                    <div class="g-row" data-dir="TwRight" style="margin-top:4px;">
+                      <span class="g-name">↻ Scroll Dn/R</span>
+                      <span class="g-val" id="twKeys-Right">—</span>
+                      <div style="display:flex;gap:4px;">
+                        <button class="btn-ghost-xs" id="stepTwRightBtn" title="Tap keys one by one">+ 1 Key</button>
+                        <button class="btn-ghost-xs" id="recTwRightBtn">Record</button>
+                      </div>
+                    </div>
+                    <div class="manual-key-row">
+                      <input type="text" id="twRightManualInput" class="logi-input" placeholder="Down/Right combo (e.g. ctrl+tab) + Enter" />
+                      <button class="btn-outline btn-xs" id="twRightAddBtn">Set</button>
+                    </div>
+                  </div>
+
+                  <div class="setting-row" style="margin-top:8px;">
+                    <div>
+                      <div class="s-title">Invert direction</div>
+                      <div class="s-sub">Reverse thumb wheel rotation</div>
+                    </div>
+                    <label class="logi-switch">
+                      <input type="checkbox" id="drawerTwInvertToggle" />
+                      <span class="sw-track"></span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="drawer-footer">
+                  <button class="btn-logi-primary" id="saveButtonActionBtn">Apply Changes</button>
+                </div>
+              </aside>
+            </div>
+          </div>
+
+          <!-- TAB 2: POINT & SCROLL -->
+          <div class="tab-view" id="tab-scroll">
+            <div class="scroll-layout">
+              <div class="scroll-visual">
+                <img src="../../assets/mx-master-3s-top.jpg" alt="MX Master 3S" />
+                <div class="scroll-visual-caption">
+                  <div class="caption-dpi" id="dpiBigCaption">1600 DPI</div>
+                  <div class="caption-mode" id="wheelModeCaption">MagSpeed • Ratchet Mode</div>
+                </div>
+              </div>
+
+              <div class="scroll-controls">
+                <div class="logi-card">
+                  <div class="card-top">
+                    <div>
+                      <h3>Pointer speed</h3>
+                      <p class="muted">Darkfield 8000 DPI optical sensor (200 – 8000 DPI, step 50)</p>
+                    </div>
+                    <span class="dpi-pill" id="dpiDisplay">1600 DPI</span>
+                  </div>
+                  <input type="range" id="dpiSlider" min="200" max="8000" step="50" value="1600" class="logi-slider" />
+                  <div class="slider-ticks">
+                    <span>200</span><span>1000</span><span>2400</span><span>4000</span><span>8000</span>
+                  </div>
+                  <div class="quick-chips" style="margin-top: 12px;">
+                    <button class="q-chip dpi-preset" data-dpi="800">800</button>
+                    <button class="q-chip dpi-preset" data-dpi="1200">1200</button>
+                    <button class="q-chip dpi-preset" data-dpi="1600">1600</button>
+                    <button class="q-chip dpi-preset" data-dpi="2400">2400</button>
+                    <button class="q-chip dpi-preset" data-dpi="4000">4000</button>
+                  </div>
+                </div>
+
+                <div class="logi-card">
+                  <div class="card-top">
+                    <div>
+                      <h3>MagSpeed Scroll Wheel</h3>
+                      <p class="muted">Electromagnetic SmartShift, ratchet feel &amp; smooth Hi-Res scrolling</p>
+                    </div>
+                    <button class="btn-outline btn-xs" id="toggleWheelModeBtn">Switch Ratchet / Free-Spin</button>
+                  </div>
+
+                  <div class="setting-row">
+                    <div>
+                      <div class="s-title">SmartShift</div>
+                      <div class="s-sub">Automatically shift from ratchet to free-spin when flicked fast</div>
+                    </div>
+                    <label class="logi-switch">
+                      <input type="checkbox" id="smartshiftToggle" checked />
+                      <span class="sw-track"></span>
+                    </label>
+                  </div>
+
+                  <div class="setting-row-col" id="ssSensitivityRow">
+                    <div class="row-between">
+                      <span class="s-sub">SmartShift auto-disengage sensitivity</span>
+                      <span class="mono-val" id="ssThreshVal">15</span>
+                    </div>
+                    <input type="range" id="ssThreshSlider" min="1" max="50" step="1" value="15" class="logi-slider" />
+                  </div>
+
+                  <div class="setting-row hidden" id="fixedWheelModeRow">
+                    <div>
+                      <div class="s-title">Default fixed wheel mode</div>
+                      <div class="s-sub">Active when SmartShift is turned off</div>
+                    </div>
+                    <select id="fixedWheelModeSelect" class="logi-input" style="width: 170px;">
+                      <option value="2">Ratchet (Stepped)</option>
+                      <option value="1">Free-Spin (Smooth)</option>
+                    </select>
+                  </div>
+
+                  <div class="setting-row">
+                    <div>
+                      <div class="s-title">Smooth scrolling (Hi-Res)</div>
+                      <div class="s-sub">High-resolution scroll reporting via HID++ 0x2121</div>
+                    </div>
+                    <label class="logi-switch">
+                      <input type="checkbox" id="hiresToggle" checked />
+                      <span class="sw-track"></span>
+                    </label>
+                  </div>
+
+                  <div class="setting-row">
+                    <div>
+                      <div class="s-title">Invert scroll direction</div>
+                      <div class="s-sub">Natural scrolling</div>
+                    </div>
+                    <label class="logi-switch">
+                      <input type="checkbox" id="hiresInvertToggle" />
+                      <span class="sw-track"></span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="logi-card">
+                  <div class="card-top">
+                    <div>
+                      <h3>Thumb wheel</h3>
+                      <p class="muted">Side horizontal scroll wheel behavior</p>
+                    </div>
+                  </div>
+                  <div class="setting-row" style="border-top:none; padding-top: 4px;">
+                    <span class="s-title">Assigned action</span>
+                    <select id="thumbwheelModeSelect" class="logi-input" style="width: 260px;">
+                      <option value="default">Horizontal scroll (Native)</option>
+                      <option value="tabs">Switch tabs (Ctrl + Tab)</option>
+                      <option value="volume">Adjust volume</option>
+                      <option value="zoom">Zoom in / out (Ctrl + / -)</option>
+                      <option value="brightness">Adjust screen brightness</option>
+                      <option value="workspaces">Switch GNOME workspaces</option>
+                      <option value="nav">Forward / Back (Alt + ←/→)</option>
+                      <option value="custom">Custom shortcuts</option>
+                    </select>
+                  </div>
+                  <div class="setting-row">
+                    <div>
+                      <div class="s-title">Invert thumb wheel</div>
+                      <div class="s-sub">Reverse horizontal scroll direction</div>
+                    </div>
+                    <label class="logi-switch">
+                      <input type="checkbox" id="twInvertToggle" />
+                      <span class="sw-track"></span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: SMART ACTIONS (Multi-Step Macro Engine) -->
+          <div class="tab-view" id="tab-smartactions">
+            <div class="sa-split">
+              <div class="sa-list-pane">
+                <div class="section-head">
+                  <div>
+                    <h2>Smart Actions</h2>
+                    <p class="muted">Automate repetitive multi-step tasks with a single press.</p>
+                  </div>
+                  <button class="btn-logi-primary" id="newSmartActionBtn" style="width:auto;padding:8px 16px;">+ Create</button>
+                </div>
+                <div class="sa-cards" id="saCardsList"></div>
+              </div>
+
+              <aside class="sa-editor-pane" id="saEditorPane">
+                <div class="drawer-head">
+                  <div>
+                    <div class="drawer-eyebrow">SMART ACTION BUILDER</div>
+                    <h2 id="saEditorHeading">Edit Smart Action</h2>
+                  </div>
+                  <button class="btn-outline btn-xs" id="testSmartActionBtn">▶ Test Run</button>
+                </div>
+
+                <div class="sub-panel">
+                  <div class="sub-label">NAME</div>
+                  <input type="text" id="saNameInput" class="logi-input" placeholder="e.g. Search Selection on Web" />
+                  <div class="sub-label">DESCRIPTION</div>
+                  <input type="text" id="saDescInput" class="logi-input" placeholder="Short summary..." />
+                </div>
+
+                <div class="row-between" style="margin-top:4px;">
+                  <span class="sub-label">SEQUENCE STEPS</span>
+                  <div class="sa-add-btns">
+                    <button class="q-chip sa-add-step" data-stype="keypress">+ Key</button>
+                    <button class="q-chip sa-add-step" data-stype="text">+ Text</button>
+                    <button class="q-chip sa-add-step" data-stype="delay">+ Delay</button>
+                    <button class="q-chip sa-add-step" data-stype="command">+ Cmd</button>
+                  </div>
+                </div>
+
+                <div class="sa-steps-list" id="saStepsList"></div>
+
+                <div class="drawer-footer" style="display:flex;gap:8px;">
+                  <button class="btn-logi-primary" id="saveSmartActionBtn">Save Smart Action</button>
+                  <button class="btn-danger-xs" id="deleteSmartActionBtn" style="padding:10px 14px;">Delete</button>
+                </div>
+              </aside>
+            </div>
+          </div>
+
+          <!-- TAB 4: EASY-SWITCH & PER-APP PROFILES -->
+          <div class="tab-view" id="tab-easyswitch">
+            <div class="page-scroll">
+              <div class="section-head">
+                <div>
+                  <h2>Easy-Switch™</h2>
+                  <p class="muted">Switch your MX Master 3S across paired computers instantly.</p>
+                </div>
+              </div>
+
+              <div class="hosts-grid" id="hostRow">
+                <button class="host-card active" data-host="0">
+                  <div class="host-badge">1</div>
+                  <div class="host-title">Channel 1</div>
+                  <div class="host-sub">This Ubuntu PC</div>
+                </button>
+                <button class="host-card" data-host="1">
+                  <div class="host-badge">2</div>
+                  <div class="host-title">Channel 2</div>
+                  <div class="host-sub">Paired Device 2</div>
+                </button>
+                <button class="host-card" data-host="2">
+                  <div class="host-badge">3</div>
+                  <div class="host-title">Channel 3</div>
+                  <div class="host-sub">Paired Device 3</div>
+                </button>
+              </div>
+
+              <!-- Per-Application Auto-Switch Card -->
+              <div class="logi-card" style="margin-top: 24px;">
+                <div class="row-between">
+                  <div>
+                    <h3>Application-Specific Auto-Switching</h3>
+                    <p class="muted">Automatically switch mouse profiles based on the focused window (VS Code, KiCad, Terminal, Browser...).</p>
+                  </div>
+                  <label class="logi-switch">
+                    <input type="checkbox" id="autoSwitchAppToggle" />
+                    <span class="sw-track"></span>
+                  </label>
+                </div>
+                <div class="row-between" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+                  <span class="muted" id="waylandBridgeStatus">GNOME Wayland Focus Bridge: checking...</span>
+                  <button class="btn-outline btn-xs" id="enableWaylandBridgeBtn">Enable GNOME Wayland Bridge</button>
+                </div>
+              </div>
+
+              <div class="section-head" style="margin-top: 24px;">
+                <div>
+                  <h2>Profiles</h2>
+                  <p class="muted">Customize per-workflow presets and assign matching window names (e.g. <code>code, kitty</code>).</p>
+                </div>
+                <div class="create-prof-row">
+                  <input type="text" id="newProfileName" class="logi-input" placeholder="New profile name..." />
+                  <button class="btn-logi-primary" id="createProfileBtn" style="width:auto;padding:9px 16px;">+ Create</button>
+                </div>
+              </div>
+
+              <div class="profiles-grid" id="profilesGrid"></div>
+            </div>
+          </div>
+
+          <!-- TAB 4.5: LOGITECH FLOW (Multi-PC Edge Switch & Clipboard Sync) -->
+          <div class="tab-view" id="tab-flow">
+            <div class="page-scroll">
+              <div class="section-head">
+                <div>
+                  <h2>Flow (Multi-Computer)</h2>
+                  <p class="muted">Move your cursor to the screen edge to automatically switch your MX Master 3S to your second Linux PC and sync clipboard.</p>
+                </div>
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <span class="mono-val" id="flowStateBadge">OFF</span>
+                  <label class="logi-switch">
+                    <input type="checkbox" id="flowEnabledToggle" />
+                    <span class="sw-track"></span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Visual 2-Monitor Arrangement Stage -->
+              <div class="logi-card">
+                <div class="row-between" style="margin-bottom:14px;">
+                  <div>
+                    <h3>Screen Arrangement</h3>
+                    <p class="muted">Place your secondary PC relative to this screen. Moving the cursor to the highlighted edge triggers Easy-Switch.</p>
+                  </div>
+                  <div class="segmented" id="flowEdgeSegmented">
+                    <button class="seg-btn flow-edge-btn" data-edge="left">Left</button>
+                    <button class="seg-btn flow-edge-btn active" data-edge="right">Right</button>
+                    <button class="seg-btn flow-edge-btn" data-edge="top">Top</button>
+                    <button class="seg-btn flow-edge-btn" data-edge="bottom">Bottom</button>
+                  </div>
+                </div>
+
+                <div class="flow-stage flow-layout-right" id="flowStage">
+                  <div class="flow-monitor-card local">
+                    <div class="flow-mon-badge">THIS PC • CH 1</div>
+                    <div class="flow-mon-name" id="flowLocalHostName">This Ubuntu PC</div>
+                    <div class="flow-mon-sub">Active screen</div>
+                  </div>
+                  <div class="flow-arrow-indicator" id="flowArrowIndicator">⇄</div>
+                  <div class="flow-monitor-card remote">
+                    <div class="flow-mon-badge" id="flowTargetChanBadge">PEER • CH 2</div>
+                    <div class="flow-mon-name" id="flowPeerTitle">Mini PC (100.77.204.4)</div>
+                    <div class="flow-mon-sub" id="flowPeerReachSub">Not tested yet</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Flow Settings + Peer Connection Grid -->
+              <div class="flow-grid" style="margin-top:18px;">
+                <div class="logi-card">
+                  <h3 style="margin-bottom:8px;">Switch Behavior</h3>
+
+                  <div class="setting-row">
+                    <div>
+                      <div class="s-title">Target Easy-Switch Channel</div>
+                      <div class="s-sub">HID++ 0x1814 channel paired to the peer PC</div>
+                    </div>
+                    <select id="flowTargetHostSelect" class="logi-input" style="width:155px;">
+                      <option value="0">Channel 1 (Host 0)</option>
+                      <option value="1" selected>Channel 2 (Host 1)</option>
+                      <option value="2">Channel 3 (Host 2)</option>
+                    </select>
+                  </div>
+
+                  <div class="setting-row-col">
+                    <div class="row-between">
+                      <span class="s-title">Edge dwell delay (anti-accidental)</span>
+                      <span class="mono-val" id="flowDwellVal">250 ms</span>
+                    </div>
+                    <input type="range" id="flowDwellSlider" min="100" max="700" step="25" value="250" class="logi-slider" />
+                  </div>
+
+                  <div class="setting-row">
+                    <div>
+                      <div class="s-title">Hold Ctrl to switch</div>
+                      <div class="s-sub">Only switch when holding Ctrl at screen edge</div>
+                    </div>
+                    <label class="logi-switch">
+                      <input type="checkbox" id="flowRequireCtrlToggle" />
+                      <span class="sw-track"></span>
+                    </label>
+                  </div>
+
+                  <div class="setting-row">
+                    <div>
+                      <div class="s-title">Sync clipboard on switch</div>
+                      <div class="s-sub">Copy text here and paste on the peer PC via LAN/Tailscale</div>
+                    </div>
+                    <label class="logi-switch">
+                      <input type="checkbox" id="flowSyncClipToggle" checked />
+                      <span class="sw-track"></span>
+                    </label>
+                  </div>
+
+                  <div class="row-between" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);gap:10px;">
+                    <span class="muted" id="flowBridgeHint" style="font-size:11.5px;">Uses GNOME Wayland extension for global cursor edge detection.</span>
+                    <button class="btn-outline btn-xs" id="flowEnableBridgeBtn" style="flex-shrink:0;">Enable GNOME Bridge</button>
+                  </div>
+                </div>
+
+                <div class="logi-card">
+                  <div class="row-between" style="margin-bottom:10px;">
+                    <h3>Peer Computer (LAN / Tailscale)</h3>
+                    <button class="btn-outline btn-xs" id="flowSwitchNowBtn">⇄ Switch Now</button>
+                  </div>
+
+                  <div class="sub-panel" style="gap:10px;">
+                    <div>
+                      <div class="sub-label">PEER IP / HOSTNAME</div>
+                      <input type="text" id="flowPeerHostInput" class="logi-input" placeholder="e.g. 100.77.204.4" />
+                    </div>
+                    <div style="display:grid;grid-template-columns:110px 1fr;gap:8px;">
+                      <div>
+                        <div class="sub-label">PEER PORT</div>
+                        <input type="number" id="flowPeerPortInput" class="logi-input" value="47623" />
+                      </div>
+                      <div>
+                        <div class="sub-label">SHARED TOKEN</div>
+                        <div style="display:flex;gap:6px;">
+                          <input type="text" id="flowTokenInput" class="logi-input" style="font-family:monospace;" />
+                          <button class="btn-outline btn-xs" id="flowCopyTokenBtn" title="Copy token">Copy</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="row-between" style="margin-top:4px;gap:8px;">
+                      <button class="btn-logi-primary" id="flowSavePeerBtn" style="width:auto;padding:8px 18px;">Save Flow Config</button>
+                      <button class="btn-outline btn-xs" id="flowPingBtn">Test Ping Peer</button>
+                    </div>
+
+                    <div class="hw-meta" id="flowPingStatus" style="margin-top:2px;">Status: ready</div>
+
+                    <div id="flowDiscoveredBox">
+                      <div class="sub-label" style="margin-bottom:4px;">DISCOVERED LAN PEERS</div>
+                      <div id="flowDiscoveredList" class="muted" style="font-size:11.5px;">Listening on UDP 47622...</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Headless Mini PC Agent Command -->
+              <div class="logi-card" style="margin-top:18px;">
+                <div class="row-between" style="margin-bottom:8px;">
+                  <div>
+                    <h3>Secondary Linux PC Setup (Headless Agent)</h3>
+                    <p class="muted">Run this lightweight Python command on your Mini PC — no Electron required.</p>
+                  </div>
+                  <button class="btn-outline btn-xs" id="flowCopyCmdBtn">Copy Command</button>
+                </div>
+                <div class="hw-meta" id="flowAgentCmd" style="word-break:break-all;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 5: SETTINGS, BACKUP & LIVE HID++ MONITOR -->
+          <div class="tab-view" id="tab-settings">
+            <div class="page-scroll">
+              <div class="section-head">
+                <div>
+                  <h2>Settings &amp; Hardware Diagnostics</h2>
+                  <p class="muted">OSD HUD notifications, configuration backup, and live HID++ 2.0 telemetry.</p>
+                </div>
+              </div>
+
+              <div class="settings-top-grid">
+                <div class="logi-card">
+                  <h3 style="margin-bottom:8px;">Preferences</h3>
+                  <div class="setting-row">
+                    <div>
+                      <div class="s-title">On-Screen Display (OSD HUD)</div>
+                      <div class="s-sub">Show translucent toast when toggling DPI, SmartShift, or Profiles</div>
+                    </div>
+                    <label class="logi-switch">
+                      <input type="checkbox" id="osdEnabledToggle" checked />
+                      <span class="sw-track"></span>
+                    </label>
+                  </div>
+                  <div class="setting-row">
+                    <div>
+                      <div class="s-title">Low-battery notifications</div>
+                      <div class="s-sub">Alert via Ubuntu desktop notification at 15% battery</div>
+                    </div>
+                    <label class="logi-switch">
+                      <input type="checkbox" id="lowBatNotifyToggle" checked />
+                      <span class="sw-track"></span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="logi-card">
+                  <h3 style="margin-bottom:8px;">Backup &amp; Migration</h3>
+                  <p class="muted" style="margin-bottom:14px;">Export or restore all profiles &amp; Smart Actions, or generate a compatible <code>/etc/logid.cfg</code> file.</p>
+                  <div class="quick-chips" style="gap:10px;">
+                    <button class="btn-outline btn-xs" id="exportConfigBtn">⬇ Export JSON Backup</button>
+                    <button class="btn-outline btn-xs" id="importConfigBtn">⬆ Import JSON Backup</button>
+                    <button class="btn-outline btn-xs" id="exportLogidBtn">⚙ Export logid.cfg</button>
+                  </div>
+                  <div class="hw-meta" id="hwMetaBox" style="margin-top:14px;"></div>
+                </div>
+              </div>
+
+              <div class="settings-grid" style="margin-top:18px;">
+                <div class="logi-card">
+                  <h3 style="margin-bottom: 12px;">Discovered HID++ 2.0 Features</h3>
+                  <div id="featuresList" class="features-list"></div>
+                </div>
+                <div class="logi-card">
+                  <div class="row-between" style="margin-bottom: 12px;">
+                    <h3>Live HID++ Event Stream</h3>
+                    <button class="btn-outline btn-xs" id="clearLogsBtn">Clear</button>
+                  </div>
+                  <div id="eventLog" class="event-log"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:;" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Ubuntu, sans-serif;
+    }
+    .hud-wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hud-pill {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 12px 20px;
+      border-radius: 999px;
+      background: rgba(24, 25, 28, 0.94);
+      border: 1px solid rgba(0, 245, 212, 0.38);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      color: #f3f4f6;
+      opacity: 0;
+      transform: translateY(10px) scale(0.96);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      min-width: 244px;
+      max-width: 324px;
+    }
+    .hud-pill.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .hud-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(0, 245, 212, 0.14);
+      color: #00f5d4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .hud-icon svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+    .hud-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #989ba3;
+    }
+    .hud-sub {
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 224px;
+    }
+  </style>
+</head>
+<body>
+  <div class="hud-wrap">
+    <div class="hud-pill" id="pill">
+      <div class="hud-icon" id="icon"></div>
+      <div>
+        <div class="hud-title" id="title">Logi Options+</div>
+        <div class="hud-sub" id="sub">Ready</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const SVG_ICONS = {
+      dpi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>',
+      target: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg>',
+      wheel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="3" width="10" height="18" rx="5"/><line x1="12" y1="7" x2="12" y2="12"/></svg>',
+      zap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+      profile: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+      mouse: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="6"/><line x1="12" y1="6" x2="12" y2="10"/></svg>',
+    };
+    document.getElementById("icon").innerHTML = SVG_ICONS.dpi;
+    let hideTimer = null;
+    if (window.osdBridge) {
+      window.osdBridge.onShow((payload) => {
+        const pill = document.getElementById("pill");
+        document.getElementById("icon").innerHTML = SVG_ICONS[payload.icon] || SVG_ICONS.dpi;
+        document.getElementById("title").textContent = payload.title || "Logi Options+";
+        document.getElementById("sub").textContent = payload.subtitle || "";
+        pill.classList.add("visible");
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(() => {
+          pill.classList.remove("visible");
+        }, 1450);
+      });
+    }
+  </script>
+</body>
+</html>

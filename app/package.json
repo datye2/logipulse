@@ -1,0 +1,13 @@
+{
+  "name": "logipulse",
+  "version": "1.0.0",
+  "description": "Logi Options+ inspired Linux desktop app for Logitech MX devices",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "electron": "^33.2.0"
+  }
+}
